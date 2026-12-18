@@ -1,35 +1,35 @@
-# Privacy Policy for DVIDE
+# DVIDE (Cyclewise) Privacy Policy
 
-**Effective Date:** August 13, 2026  
-**Last Updated:** August 13, 2026
+**Application:** DVIDE / Cyclewise (`com.knownassurajit.dvide_finance.app`)<br>
+**Developer:** Surajit Das<br>
+**Effective and last updated:** December 18, 2026
 
-## 1. Overview
-DVIDE ("the Application") is a salary-cycle personal finance tracker for Android developed by Surajit Das ("we", "us", or "our"). We understand the sensitive nature of personal financial data and are committed to complete privacy and data isolation.
+## Overview
 
-## 2. Financial Data Storage & Isolation
-- **100% Offline & On-Device Storage:** All income entries, expenditure logs, custom categories, budget allocations, and settings are stored **exclusively on your device** using local SQLite/Room databases and DataStore preferences.
-- **No Cloud Uploads or Server Connectivity:** We do not host, store, or transmit your financial information to any external server.
-- **No Bank Account Credentials:** DVIDE is a manual tracking tool. It never asks for, connects to, or stores bank credentials, credit card details, or financial account Logins.
+DVIDE is a manual personal-finance tracker. It does not connect to banks, require an account, or send financial information to the developer.
 
-## 3. Device Permissions
-- The Application requires **no special Android runtime permissions** for its core features.
-- No network permission (`INTERNET`) is requested, ensuring network-level isolation of your data.
+## Financial information
 
-## 4. Third-Party Services, Analytics & Ads
-- **No Tracking or Analytics:** We do not collect telemetries, usage stats, or error reports using third-party SDKs.
-- **No Advertisements:** DVIDE contains no third-party advertisements or ad networks.
+Income, expenses, set-asides, categories, budget allocations, pay-cycle settings, and preferences that you enter are stored locally in the app's database and preferences. DVIDE does not request bank credentials or payment-card details. The production app does not request Android's Internet permission.
 
-## 5. Security & Data Retention
-Your financial records remain strictly within your device's app sandbox. Uninstalling DVIDE will permanently erase all locally stored transactions and settings unless you make a local manual backup.
+## Network, analytics, and advertising
 
-## 6. Children's Privacy
-DVIDE does not collect data from anyone, including children under the age of 13.
+DVIDE does not include an app backend, analytics, advertising, tracking, or crash-reporting SDK. A debug-only development permission is not included in the production app.
 
-## 7. Changes to This Privacy Policy
-Any revisions to this Privacy Policy will be published in this document within the project repository.
+## Storage, retention, and deletion
 
-## 8. Contact Us
-For privacy inquiries or technical questions, please reach out to:
-- **Developer:** Surajit Das
-- **Email:** isurajit123@gmail.com
-- **GitHub Repository:** [https://github.com/knownassurajit/dvide](https://github.com/knownassurajit/dvide)
+Your records remain in local app storage until you clear DVIDE's app data or uninstall it. Android device backup or transfer features may back up or restore app data according to your device and account settings. Any copy managed by Android or a backup provider is subject to that provider's settings and privacy terms.
+
+## Children
+
+DVIDE does not knowingly collect personal information from children or other users.
+
+## Public repository and policy hosting
+
+DVIDE's source code and this policy are published in a public GitHub repository. Do not post income, expenses, balances, or other personal financial information in public issues or pull requests. This policy is hosted at [`/legal/privacy/`](https://knownassurajit.github.io/dvide/legal/privacy/). GitHub Pages may process technical request information, such as an IP address and browser information, when you visit the policy page; see GitHub's privacy statement for its practices.
+
+## Changes and contact
+
+We may update this policy when app features or data practices change. Questions or privacy requests: **isurajit123@gmail.com**.
+
+Repository: [github.com/knownassurajit/dvide](https://github.com/knownassurajit/dvide)
