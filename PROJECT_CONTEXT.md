@@ -1,19 +1,18 @@
-# PROJECT_CONTEXT.md — DVIDE (Cyclewise)
+# PROJECT_CONTEXT.md — DVIDE (dv/de; formerly Cyclewise)
 
-Latest verified technical state for coding agents. Read this first, then validate against source before
-relying on it. Keep it factual: no transcripts, no secrets.
+Technical context snapshot for coding agents. The recorded full verification below predates later repository changes; validate current source before relying on it. Keep it factual: no transcripts, no secrets.
 
 ## A. Project Overview
 
 - **Purpose:** offline, manual salary-cycle finance tracker. Income → set-aside → spendable → spent → daily balance
   ("waterfall"), computed per pay cycle.
-- **Stack:** Kotlin 2.1.21, Jetpack Compose (BOM 2025.05.01), Material 3 1.4.0, Hilt 2.56, Room 2.7.1 (schema v4),
-  DataStore Preferences, Navigation Compose 2.9. AGP 8.9.2, Gradle 8.11.1, compile/target SDK 36, min SDK 26, JVM 17.
+- **Stack:** Kotlin 2.1.20, Jetpack Compose (BOM 2025.01.00), Material 3 1.4.0, Hilt 2.56.2, Room 2.7.1 (schema v4),
+  DataStore Preferences, Navigation Compose 2.9.0. AGP 8.9.2, Gradle 9.8.0, compile/target SDK 36, min SDK 26, JVM 17.
 - **Package / applicationId:** `com.knownassurajit.dvide_finance.app` (debug suffix `.debug`).
 - **Privacy posture (constraint):** `PRIVACY_POLICY.md` promises 100% on-device storage, no network, **no `INTERNET`
   permission** in release (only `src/debug/AndroidManifest.xml` adds it for adb-reverse logging). Any feature that
   needs network (Google sign-in, cloud backup) contradicts that policy and needs an explicit product decision.
-- **Verify command (from `AGENTS.md`):** `./gradlew assembleDebug test lintDebug`
+- **Verify command (from `AGENTS.md`):** `./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug`
 
 ## B. Architecture and Code Organization
 
@@ -103,7 +102,8 @@ authoring environment, so nothing below was run on a device; "device-unverified"
 - **Release-variant unit tests are disabled** (`androidComponents.beforeVariants … enableUnitTest = false` in
   `app/build.gradle.kts`). `ui-test-manifest` is `debugImplementation` by design, so Compose-rule tests cannot launch in
   the release variant (this already broke the 4 pre-existing `E2ELocalUiTest` tests under plain `./gradlew test`);
-  CI only runs `testDebugUnitTest`. The AGENTS.md command `./gradlew assembleDebug test lintDebug` now passes.
+  CI only runs `testDebugUnitTest`. The AGENTS.md command
+  `./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug` is the supported verification set.
 - **Readable-on-color uses pure black/white**, not a soft near-black: only the best-of-{white, black} choice guarantees
   ≥ 4.5:1 for every possible background (a near-black floor is ~4.15:1).
 
@@ -117,7 +117,7 @@ authoring environment, so nothing below was run on a device; "device-unverified"
   hundreds of rows; revisit (LazyColumn with sticky headers) if cycles grow large.
 - `Settings → Brand colour` hex field re-normalises its text whenever the hue changes (hex→hue is lossy). Pre-existing.
 - `Category.oklchToColor` is an HSL approximation (commented in code); category colours are therefore approximate.
-- `app/README.md` is stale; `app/schemas/` holds old-package schema folders; `AddTransactionSheet.kt:99` uses a deprecated
+- `app/schemas/` holds old-package schema folders; `AddTransactionSheet.kt:99` uses a deprecated
   `Locale(String,String)` constructor (pre-existing warning).
 - Reduced motion: animations are Compose springs/tweens, which follow the system animator-duration scale; no
   in-app toggle and not runtime-verified.
@@ -131,9 +131,9 @@ Environment notes (sandbox, not project config):
 - The sandbox proxy rate-limits Maven Central (HTTP 429). Retry-friendly flags that worked:
   `./gradlew --max-workers=2 -Dorg.gradle.internal.repository.max.tentatives=12 -Dorg.gradle.internal.repository.initial.backoff=3000 <tasks>`.
 
-Commands: `./gradlew assembleDebug test lintDebug` (AGENTS.md). Focused: `./gradlew :app:testDebugUnitTest --tests '*PayCycleTest*'`.
+Commands: `./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug` (AGENTS.md). Focused: `./gradlew :app:testDebugUnitTest --tests '*PayCycleTest*'`.
 
-**Last full run — 2026-11-01, branch `claude/great-gates-vveyzf`:**
+**Last recorded full run — 2026-11-01, branch `claude/great-gates-vveyzf` (not a verification of later changes):**
 `./gradlew --continue assembleDebug assembleRelease test lintDebug` → **BUILD SUCCESSFUL**.
 
 | Check | Result |
@@ -189,5 +189,5 @@ still saying "1 days left".
 4. Keep the pay-cycle convention (F), the privacy posture (A) and backup compatibility (D/F).
 5. Make focused changes; add tests next to the behaviour (pure logic → plain JUnit; Compose/IO → Robolectric as in
    `InteractionUiTest`/`PersistenceIntegrationTest`).
-6. Run `./gradlew assembleDebug test lintDebug`; report real outcomes only.
+6. Run `./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug`; report real outcomes only.
 7. Update this file (status table, H results with date, new decisions) before finishing.

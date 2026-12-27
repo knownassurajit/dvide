@@ -17,7 +17,7 @@
 
 | Job | Trigger | Purpose |
 |---|---|---|
-| `test` | push to develop/master, PRs into master | compile, unit tests, lint |
+| `test` | push to develop/master, PRs into develop/master | compile, unit tests, lint |
 | `dependency-review` | PRs | high-severity advisory gate |
 | `debug-release` | push to develop | debug APK pre-release |
 | `pr-summary` | PRs into master | sticky comment with results |

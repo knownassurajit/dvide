@@ -1,4 +1,4 @@
-# Cyclewise — Manual Finance
+# DVIDE (dv/de) — Manual Finance
 
 [![CI / CD](https://github.com/knownassurajit/dvide/actions/workflows/ci-cd.yml/badge.svg?branch=master)](https://github.com/knownassurajit/dvide/actions/workflows/ci-cd.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -11,7 +11,7 @@
 
 ## Overview
 
-Cyclewise models money the way salaried workers actually earn and spend: a repeating monthly window anchored to your pay day. Every pound flows through a single **waterfall**:
+DVIDE models money the way salaried workers actually earn and spend: a repeating monthly window anchored to your pay day. Every pound flows through a single **waterfall**:
 
 ```
 Income
@@ -21,7 +21,8 @@ Income
   = Balance   →  safe-to-spend per day remaining
 ```
 
-Three dashboard layouts surface this engine — pick the one that clicks.
+Five dashboard layouts surface this engine — Editorial, Gauge, Cards, Waterfall, and Focus.
+The app also supports archived cycles, local JSON backup and restore, and an optional home-screen balance widget.
 
 ---
 
@@ -39,14 +40,14 @@ Three dashboard layouts surface this engine — pick the one that clicks.
 
 | Layer | Technology |
 |---|---|
-| Language | Kotlin 2.1 |
+| Language | Kotlin 2.1.20 |
 | UI | Jetpack Compose + Material 3 Expressive |
 | Architecture | MVVM · StateFlow · Unidirectional data flow |
-| DI | Hilt 2.52 |
-| Database | Room 2.6 (SQLite) |
+| DI | Hilt 2.56.2 |
+| Database | Room 2.7.1 (SQLite) |
 | Preferences | DataStore Preferences |
-| Navigation | Navigation Compose 2.8 |
-| Build | Gradle 8.10.2 · KSP · version catalog |
+| Navigation | Navigation Compose 2.9.0 |
+| Build | Gradle 9.8.0 · AGP 8.9.2 · KSP 2.1.20 · version catalog |
 | CI/CD | GitHub Actions, containerized (develop → master pipeline) |
 | Min SDK | API 26 (Android 8.0) |
 | Target SDK | API 36 (Android 16) |
@@ -55,94 +56,16 @@ Three dashboard layouts surface this engine — pick the one that clicks.
 
 ## Project Structure
 
-> **Note on packaging:** the Kotlin package is `com.knownassurajit.dvide_finance.app`, but the source
-> directories remain `com/dvide/cyclewise/` — Kotlin does not require the folder
-> path to mirror the package declaration, so the historical folder name was kept.
-
 ```
 app/
-├── build.gradle.kts                ← module config, signing, version formula
-├── proguard-rules.pro
-├── schemas/                        ← Room exported schemas (tracked by git)
-└── src/
-    ├── main/
-    │   ├── AndroidManifest.xml
-    │   ├── kotlin/com/dvide/cyclewise/        (package = com.knownassurajit.dvide_finance.app)
-    │   │   ├── CyclewiseApp.kt          ← @HiltAndroidApp
-    │   │   ├── MainActivity.kt          ← Edge-to-edge entry point
-    │   │   │
-    │   │   ├── data/
-    │   │   │   ├── local/
-    │   │   │   │   ├── CyclewiseDatabase.kt   ← Room database
-    │   │   │   │   ├── TransactionDao.kt
-    │   │   │   │   └── Converters.kt          ← LocalDate ↔ String
-    │   │   │   ├── model/
-    │   │   │   │   ├── Transaction.kt         ← Room entity
-    │   │   │   │   └── Category.kt            ← Enum + OKLCH colour helpers
-    │   │   │   └── repository/
-    │   │   │       ├── TransactionRepository.kt
-    │   │   │       └── SettingsRepository.kt  ← DataStore wrapper
-    │   │   │
-    │   │   ├── di/
-    │   │   │   ├── AppModule.kt               ← DataStore singleton
-    │   │   │   └── DatabaseModule.kt          ← Room singleton
-    │   │   │
-    │   │   ├── domain/
-    │   │   │   ├── engine/
-    │   │   │   │   ├── CycleEngine.kt         ← Pure computation (port of engine.jsx)
-    │   │   │   │   └── TransactionGroup.kt
-    │   │   │   └── model/
-    │   │   │       ├── Cycle.kt
-    │   │   │       ├── DashboardVariant.kt
-    │   │   │       ├── Metrics.kt
-    │   │   │       ├── PastCycle.kt
-    │   │   │       └── SeedPreset.kt
-    │   │   │
-    │   │   ├── ui/
-    │   │   │   ├── MainViewModel.kt           ← Hilt ViewModel; settings + txns → Metrics
-    │   │   │   ├── components/                ← Shared composables
-    │   │   │   │   ├── AllocationBar.kt
-    │   │   │   │   ├── CategoryChip.kt
-    │   │   │   │   ├── CycleProgressBar.kt
-    │   │   │   │   ├── DashHeader.kt
-    │   │   │   │   ├── HueSlider.kt
-    │   │   │   │   ├── Icons.kt
-    │   │   │   │   ├── Keypad.kt
-    │   │   │   │   ├── RingGauge.kt
-    │   │   │   │   └── TransactionTimeline.kt
-    │   │   │   ├── dashboard/
-    │   │   │   │   ├── DashboardScreen.kt
-    │   │   │   │   └── variants/
-    │   │   │   │       ├── EditorialDashboard.kt
-    │   │   │   │       ├── GaugeDashboard.kt
-    │   │   │   │       └── CardsDashboard.kt
-    │   │   │   ├── entry/
-    │   │   │   │   └── AddTransactionSheet.kt
-    │   │   │   ├── settings/
-    │   │   │   │   └── SettingsScreen.kt
-    │   │   │   ├── cycle/
-    │   │   │   │   └── CycleDetailScreen.kt
-    │   │   │   ├── navigation/
-    │   │   │   │   └── CyclewiseNavHost.kt
-    │   │   │   └── theme/
-    │   │   │       ├── Color.kt               ← 4 OKLCH seed palettes
-    │   │   │       ├── Type.kt                ← M3E type scale
-    │   │   │       ├── Shape.kt               ← Asymmetric expressive shapes
-    │   │   │       └── Theme.kt               ← CyclewiseTheme composable
-    │   │   │
-    │   │   └── util/
-    │   │       └── FormatMoney.kt
-    │   │
-    │   └── res/
-    │       ├── drawable/              ← ic_launcher_background / _foreground
-    │       ├── font/                  ← Drop RobotoFlex-VariableFont.ttf here
-    │       ├── mipmap-anydpi-v26/     ← ic_launcher / ic_launcher_round
-    │       └── values/                ← strings.xml · themes.xml
-    │
-    ├── test/kotlin/com/dvide/cyclewise/
-    │   └── CycleEngineTest.kt         ← JUnit unit tests
-    └── androidTest/kotlin/com/dvide/cyclewise/
-        └── ExampleInstrumentedTest.kt ← Instrumented test
+├── src/main/kotlin/com/knownassurajit/dvide_finance/app/
+│   ├── data/                 # Room, DataStore, backup, and profile
+│   ├── domain/               # CycleEngine and finance models
+│   ├── ui/                   # Dashboards, cycle flows, onboarding, settings
+│   └── widget/               # RemoteViews balance widget
+├── src/test/kotlin/com/knownassurajit/dvide_finance/app/
+├── src/androidTest/kotlin/com/knownassurajit/dvide_finance/app/
+└── schemas/                  # Exported Room schemas
 ```
 
 ---
@@ -152,11 +75,11 @@ app/
 ```
 ┌────────────────────────────────────────────────┐
 │               MainActivity                     │
-│    edge-to-edge · Hilt · CyclewiseTheme        │
+│       edge-to-edge · Hilt · DvideTheme         │
 └─────────────────────┬──────────────────────────┘
                       │
         ┌─────────────▼─────────────┐
-        │      CyclewiseNavHost     │
+        │        DvideNavHost       │
         │  NavHost · FAB · Sheet    │
         └──────┬────────────────────┘
                │ collectAsStateWithLifecycle
@@ -181,16 +104,16 @@ app/
 
 ### Colour tokens
 
-Four OKLCH-derived M3 palettes selectable via the hue slider in Settings:
+With Chameleon mode enabled, four M3 palettes are selectable via the hue slider in Settings; otherwise the app uses its monochrome palette. Primary colors are generated in HSL from the selected hue (dark: saturation 0.85/lightness 0.76; light: 0.72/0.44):
 
-| Seed | Hue | Primary dark | Primary light |
-|------|-----|-------------|---------------|
-| Violet | 300 | `#D4AAFF` | `#6B3FA8` |
-| Indigo | 265 | `#B8B4FF` | `#5A48B8` |
-| Forest | 152 | `#72DEBF` | `#00715F` |
-| Clay   |  38 | `#FFB77A` | `#8A4A00` |
+| Seed | Hue |
+|------|-----|
+| Violet | 300 |
+| Indigo | 265 |
+| Forest | 152 |
+| Clay   |  38 |
 
-The **status** role (terracotta / hue 47) signals over-spent state regardless of which seed is active.
+The **status** role uses a fixed terracotta color to signal a tight or over-spent balance regardless of the selected seed.
 
 ### M3 Expressive shapes
 
@@ -204,14 +127,16 @@ ShapeGaugeCardSharp = RoundedCornerShape(16)
 
 ### Category colour system
 
-| Category | Kind | Hue | Colour |
-|----------|------|-----|--------|
-| Savings | aside | 168 | cyan-green |
-| Investment | aside | 262 | indigo-blue |
-| Security | aside | 28 | amber-orange |
-| Essentials | expense | *seed* | matches app accent |
-| Lifestyle | expense | 75 | yellow-green |
-| *Custom* | expense | `hash(name) % 360` | deterministic |
+| Category | Kind | Hue |
+|----------|------|-----|
+| Savings | aside | `seed + 35` |
+| Investment | aside | `seed + 70` |
+| Security | aside | `seed + 315` |
+| Essentials / Income | expense / income | `seed` |
+| Lifestyle | expense | `seed + 180` |
+| *Custom* | expense | deterministic hash of the category name |
+
+Category hues are converted to colors by the category color helper; custom transaction colors can override the generated color.
 
 ---
 
@@ -285,7 +210,7 @@ feature/* ──PR──► develop ──PR──► master
 ### Pipeline diagram
 
 ```
-push to develop/master, or PR into master
+push to develop/master, or PR into develop/master
         │
    Test & Lint ──────────────────────────────── containerized, fail fast
    (compile → testDebugUnitTest → lintDebug)
@@ -303,7 +228,7 @@ push to develop/master, or PR into master
 
 | Job | Trigger | Steps |
 |-----|---------|-------|
-| `test` | push to `develop`/`master`, all PRs into `master` | `compileDebugKotlin` → `testDebugUnitTest` → `lintDebug`, all inside `eclipse-temurin:17-jdk-jammy` |
+| `test` | push to `develop`/`master`, PRs into `develop`/`master` | `compileDebugKotlin` → `testDebugUnitTest` → `lintDebug`, all inside `eclipse-temurin:17-jdk-jammy` |
 | `debug-release` | push to `develop` (needs `test`) | `assembleDebug` → rename → changelog → GitHub pre-release |
 | `pr-summary` | PR into `master` | re-runs tests + lint → step summary + sticky PR comment with a changelog preview since the last stable release |
 | `stable-release` | push to `master` (needs `test`) | signed `assembleRelease`/`bundleRelease` of the merged commit → Play internal track when signing secrets and `PLAY_CONSOLE_JSON` are set → GitHub Release (non-blocking) |
@@ -375,7 +300,7 @@ without a keystore fails the job.
 | Compile SDK | 36 |
 | Version name | `0.0.0.2` (four-part `major.minor.patch.build`), overridable via `-PversionName` |
 | Version code | `major×1_000_000 + minor×10_000 + patch×100 + build`, overridable via `-PversionCode`. Master releases add `github.run_number` so Play version codes keep increasing. |
-| Build tools | AGP 8.7.3 / Kotlin 2.1.0 / KSP 2.1.0-1.0.29 |
+| Build tools | AGP 8.9.2 / Kotlin 2.1.20 / KSP 2.1.20-1.0.31 |
 
 `versionName`/`versionCode` in `app/build.gradle.kts` now read the
 `-PversionName`/`-PversionCode` project properties CI passes in, falling back
