@@ -7,7 +7,7 @@ This document serves as an onboarding guide and architectural blueprint for **dv
 ## 1. Core Concept & Branding
 - **Name:** The application name is creatively styled as `"dv/de"` in user-facing components (headers, settings footer, etc.), but references to the app in class names and folder structures use `dvide`.
 - **Application ID:** `com.knownassurajit.dvide_finance.app` (debug suffix `.debug`).
-- **Directory Package:** `app/src/main/kotlin/com/dvide/dvide/` contains all Kotlin source files.
+- **Directory Package:** `app/src/main/kotlin/com/knownassurajit/dvide_finance/app/` contains the active Kotlin source.
 - **Workflow / Design:** Models salary-based budget waterfall matching a repeating cycle anchored to a pay day (Anchor Day).
 
 ---
@@ -39,14 +39,14 @@ This document serves as an onboarding guide and architectural blueprint for **dv
 ```
 
 - **UDF Pattern:** UI elements only state-observe and dispatch actions to the `MainViewModel`.
-- **DvideDatabase:** A local Room database (`dvide.db`) storing a single `Transaction` table.
-- **SettingsRepository:** Encapsulates Jetpack DataStore Preferences for user income, anchor day, selected app color theme (seed hue), dark mode, dashboard variant, and user profile information (`userName`, `userEmail`).
+- **DvideDatabase:** A local Room database (`dvide.db`, schema version 4) storing `Transaction` and `ManualCycle` entities.
+- **SettingsRepository:** Encapsulates Jetpack DataStore Preferences for payday, theme and dashboard settings, currency/region/number formatting, gestures, and user profile information (`userName`, `userEmail`). Cycle income is stored on `ManualCycle` in Room.
 
 ---
 
 ## 3. UI Styling & Component Design
-- **Color Palettes:** Generated dynamically based on the stored `seedHue` (OKLCH mapping to standard RGB space) in `Theme.kt`.
-- **Custom Theme Tokens:** Augmented via `DvideExtraColors` provided by the custom `LocalDvideColors` composition local. Always access status, categories, and category soft colors via `MaterialTheme.dvideColors.categoryColor(cat)`.
+- **Color Palettes:** When Chameleon color is enabled, the palette is generated in HSL from the stored `seedHue`; the default palette is monochrome.
+- **Custom Theme Tokens:** Augmented via `DvideExtraColors` provided by `LocalDvideColors`. Read the status color from `MaterialTheme.dvideColors.status`, and category colors from `categoryColor(cat)` or `categorySoft(cat)`.
 - **Asymmetric Shapes:** Rounded corners are asymmetrical (e.g. `ShapeGaugeCard`) to convey directional tension, morphing to standard round cards if the user budget is tight (`metrics.tight == true`).
 
 ---
@@ -54,10 +54,12 @@ This document serves as an onboarding guide and architectural blueprint for **dv
 ## 4. Key Workflows & Gestures
 
 ### Daily / Weekly Spend Toggle
-- The daily/weekly view toggle is implemented as a **long click (tap-and-hold)** gesture on the main hero balance card across all three dashboard variants:
+- The daily/weekly view toggle is implemented as a **long click (tap-and-hold)** gesture on the main hero balance card across all five dashboard variants:
   - `EditorialDashboard.kt`
   - `GaugeDashboard.kt`
   - `CardsDashboard.kt`
+  - `WaterfallDashboard.kt`
+  - `FocusDashboard.kt`
 - Long click calls `onViewChange(!viewIsWeekly)`. When weekly view is active, the UI:
   1. Multiplies the daily allowance `metrics.safeToSpend` by `7.0` to show the weekly limit.
   2. Updates UI labels (e.g. from `"SAFE / DAY"` to `"SAFE / WEEK"`).
@@ -69,14 +71,14 @@ This document serves as an onboarding guide and architectural blueprint for **dv
 - Changes to Name and Email are immediately persisted back to preferences via `viewModel.updateProfile(name, email)`.
 
 ### Transaction Deletion
-- Long-pressing a transaction row in `TransactionTimeline.kt` prompts the user with a confirmation alert dialog. Confirming deletion dispatches `deleteTransaction(tx)` to the database, automatically updating all computed metrics.
+- Long-pressing a transaction row in `TransactionTimeline.kt` opens an actions dialog. Choosing Delete then opens a confirmation dialog; confirming dispatches `deleteTransaction(tx)` to the database and updates computed metrics.
 
 ---
 
 ## 5. Development & Verification Guide
 
 ### Build Requirements
-- **JDK:** Java 21 (Microsoft OpenJDK or compatible). The vendor constraint in `gradle/gradle-daemon-jvm.properties` is removed to enable local compatibility.
+- **JDK:** Java 17, as pinned by `gradle/gradle-daemon-jvm.properties` and used by CI.
 - **SDK Path:** Configured in `local.properties` (typically pointing to `~/Library/Android/sdk` on macOS).
 
 ### CLI Command Reference
@@ -96,6 +98,6 @@ If the custom `android-cli` plugin is active:
 ---
 
 ## 6. Guidelines for Maintenance
-- **Kotlin Package Declaration:** Source Kotlin files must declare `package com.knownassurajit.dvide_finance.app` or sub-packages (e.g., `com.knownassurajit.dvide_finance.app.ui.navigation`), while folders reside under `com/dvide/dvide/`.
+- **Kotlin Package Declaration:** Source Kotlin files declare `package com.knownassurajit.dvide_finance.app` or sub-packages (e.g., `com.knownassurajit.dvide_finance.app.ui.navigation`) and reside under the matching `com/knownassurajit/dvide_finance/app/` path.
 - **Do Not Use Plain Colors:** Always resolve colors through `MaterialTheme.colorScheme` or `MaterialTheme.dvideColors` to respect user color scheme changes.
 - **Maintain Test Coverage:** Run `:app:testDebugUnitTest` after modifying `CycleEngine.kt` or `MainViewModel.kt` to ensure budget math is correct.
